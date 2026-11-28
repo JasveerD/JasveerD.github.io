@@ -1,0 +1,6 @@
+Hello, World
+2026-11-28
+
+This is a test post to make sure the blog works. If you're reading this, it does.
+
+Write a .txt file, commit, push. That's it. No frameworks, no build steps, no config files. Just text.

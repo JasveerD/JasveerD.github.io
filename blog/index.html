@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>blog — jasveer dhillon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1d2021;
+      --bg0: #282828;
+      --bg1: #3c3836;
+      --bg2: #504945;
+      --fg: #ebdbb2;
+      --fg-dim: #928374;
+      --fg-bright: #fbf1c7;
+      --green: #b8bb26;
+      --yellow: #fabd2f;
+      --blue: #83a598;
+      --aqua: #8ec07c;
+      --orange: #fe8019;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .editor {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .tabbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg0);
+      border-bottom: 1px solid var(--bg1);
+    }
+
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 1rem;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      display: block;
+      padding: 0.45rem 0.9rem;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--fg-dim);
+      text-decoration: none;
+      white-space: nowrap;
+      border-right: 1px solid var(--bg1);
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .tab:first-child { border-left: 1px solid var(--bg1); }
+    .tab:hover { color: var(--fg); background: var(--bg1); }
+
+    .tab.active {
+      color: var(--fg-bright);
+      background: var(--bg);
+      box-shadow: inset 0 2px 0 var(--green);
+    }
+
+    .buffer {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    .header {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--bg1);
+    }
+
+    .header .comment { color: var(--fg-dim); font-style: italic; margin-bottom: 0.75rem; }
+
+    .header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 500;
+      color: var(--fg-bright);
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+    }
+
+    .header p {
+      color: var(--fg-dim);
+      font-size: 13px;
+    }
+
+    .posts { padding: 2rem 0; }
+
+    .post-link {
+      display: block;
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--bg1);
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      transition: background 0.15s;
+    }
+
+    .post-link:first-child { border-top: none; padding-top: 0; }
+
+    .post-link::after {
+      content: '\2192';
+      position: absolute;
+      right: 0;
+      top: 1.5rem;
+      color: var(--fg-dim);
+      font-size: 14px;
+      opacity: 0.3;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .post-link:first-child::after { top: 0; }
+
+    .post-link:hover::after { opacity: 1; color: var(--aqua); }
+    .post-link:hover .post-title { color: var(--blue); }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--fg-bright);
+      transition: color 0.15s;
+      margin-bottom: 0.2rem;
+    }
+
+    .post-date {
+      font-size: 11px;
+      color: var(--fg-dim);
+    }
+
+    .post-preview {
+      font-size: 13px;
+      color: var(--fg);
+      opacity: 0.7;
+      margin-top: 0.4rem;
+      max-width: 640px;
+    }
+
+    .loading, .error, .empty {
+      color: var(--fg-dim);
+      font-style: italic;
+      padding: 2rem 0;
+    }
+
+    .error { color: var(--orange); }
+
+    .tildes { padding: 2rem 0 6rem; }
+
+    .tildes span {
+      display: block;
+      color: var(--blue);
+      font-size: 14px;
+      line-height: 1.5;
+      user-select: none;
+    }
+
+    .statusline {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: var(--bg0);
+      border-top: 1px solid var(--bg1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+      font-size: 12px;
+      min-height: 1.75rem;
+    }
+
+    .status-left, .status-right { display: flex; align-items: center; }
+
+    .mode {
+      background: var(--green);
+      color: var(--bg);
+      padding: 0.1rem 0.5rem;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .status-sep { color: var(--bg2); margin: 0 0.5rem; }
+    .status-file { color: var(--fg); font-size: 12px; }
+    .status-right { color: var(--fg-dim); font-size: 11px; }
+
+    @media (max-width: 768px) {
+      .buffer { padding: 0 1.25rem; }
+      .tabs { padding: 0 0.5rem; }
+      .tab { padding: 0.4rem 0.5rem; font-size: 11px; }
+      .header { padding: 2rem 0; }
+      .header h1 { font-size: clamp(1.2rem, 5vw, 1.5rem); }
+      .statusline { padding: 0 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="editor">
+
+    <nav class="tabbar">
+      <div class="tabs">
+        <a href="/" class="tab">about.md</a>
+        <a href="/#projects" class="tab">projects.md</a>
+        <a href="/#research" class="tab">research.md</a>
+        <a href="/#awards" class="tab">awards.md</a>
+        <a href="/blog/" class="tab active">blog/</a>
+        <a href="/resume.pdf" class="tab" download>resume.pdf</a>
+        <a href="mailto:jasveerdhillon05@gmail.com" class="tab">contact</a>
+      </div>
+    </nav>
+
+    <main class="buffer">
+
+      <div class="header">
+        <p class="comment">-- blog</p>
+        <h1>posts</h1>
+        <p>plain text, committed and pushed</p>
+      </div>
+
+      <div class="posts" id="posts">
+        <p class="loading">fetching posts...</p>
+      </div>
+
+      <div class="tildes" aria-hidden="true">
+        <span>~</span><span>~</span><span>~</span><span>~</span>
+        <span>~</span><span>~</span><span>~</span><span>~</span>
+      </div>
+
+    </main>
+
+    <footer class="statusline">
+      <div class="status-left">
+        <span class="mode">NORMAL</span>
+        <span class="status-sep">|</span>
+        <span class="status-file">blog/</span>
+      </div>
+      <div class="status-right">
+        <span>utf-8</span>
+        <span class="status-sep">|</span>
+        <span>Toronto</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    var REPO = 'JasveerD/JasveerD.github.io';
+    var POSTS_PATH = 'blog/posts';
+    var RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/main/' + POSTS_PATH + '/';
+    var API_URL = 'https://api.github.com/repos/' + REPO + '/contents/' + POSTS_PATH;
+
+    var container = document.getElementById('posts');
+
+    function slugFromFilename(name) {
+      return name.replace(/\.txt$/, '');
+    }
+
+    function formatDate(dateStr) {
+      var parts = dateStr.split('-');
+      var months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun',
+                     'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      return months[parseInt(parts[1], 10) - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
+    }
+
+    function parsePost(text) {
+      var lines = text.split('\n');
+      var title = lines[0] || 'untitled';
+      var date = lines[1] || '';
+      var bodyStart = 2;
+      if (lines[2] && lines[2].trim() === '') bodyStart = 3;
+      var body = lines.slice(bodyStart).join('\n').trim();
+      return { title: title, date: date.trim(), body: body };
+    }
+
+    fetch(API_URL)
+      .then(function (res) { return res.json(); })
+      .then(function (files) {
+        var txtFiles = files.filter(function (f) {
+          return f.name.endsWith('.txt');
+        });
+
+        if (txtFiles.length === 0) {
+          container.innerHTML = '<p class="empty">~ no posts yet ~</p>';
+          return;
+        }
+
+        var fetches = txtFiles.map(function (f) {
+          return fetch(RAW_BASE + f.name)
+            .then(function (r) { return r.text(); })
+            .then(function (text) {
+              var post = parsePost(text);
+              post.slug = slugFromFilename(f.name);
+              return post;
+            });
+        });
+
+        return Promise.all(fetches).then(function (posts) {
+          posts.sort(function (a, b) {
+            return b.date.localeCompare(a.date);
+          });
+
+          container.innerHTML = posts.map(function (p) {
+            var preview = p.body.substring(0, 120);
+            if (p.body.length > 120) preview += '...';
+            return '<a class="post-link" href="/blog/' + p.slug + '">' +
+              '<div class="post-title">' + p.title + '</div>' +
+              '<div class="post-date">' + formatDate(p.date) + '</div>' +
+              (preview ? '<div class="post-preview">' + preview + '</div>' : '') +
+              '</a>';
+          }).join('');
+        });
+      })
+      .catch(function () {
+        container.innerHTML = '<p class="error">failed to load posts. try refreshing.</p>';
+      });
+  </script>
+</body>
+</html>

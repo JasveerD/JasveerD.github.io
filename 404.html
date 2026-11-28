@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>jasveer dhillon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1d2021;
+      --bg0: #282828;
+      --bg1: #3c3836;
+      --bg2: #504945;
+      --fg: #ebdbb2;
+      --fg-dim: #928374;
+      --fg-bright: #fbf1c7;
+      --green: #b8bb26;
+      --yellow: #fabd2f;
+      --blue: #83a598;
+      --aqua: #8ec07c;
+      --orange: #fe8019;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .editor {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .tabbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg0);
+      border-bottom: 1px solid var(--bg1);
+    }
+
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 1rem;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      display: block;
+      padding: 0.45rem 0.9rem;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--fg-dim);
+      text-decoration: none;
+      white-space: nowrap;
+      border-right: 1px solid var(--bg1);
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .tab:first-child { border-left: 1px solid var(--bg1); }
+    .tab:hover { color: var(--fg); background: var(--bg1); }
+
+    .tab.active {
+      color: var(--fg-bright);
+      background: var(--bg);
+      box-shadow: inset 0 2px 0 var(--green);
+    }
+
+    .buffer {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+    }
+
+    /* Post view */
+    .post-header {
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--bg1);
+    }
+
+    .post-header .comment { color: var(--fg-dim); font-style: italic; margin-bottom: 0.75rem; }
+
+    .post-header h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2rem);
+      font-weight: 500;
+      color: var(--fg-bright);
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-header .date {
+      font-size: 12px;
+      color: var(--fg-dim);
+    }
+
+    .post-body {
+      padding: 2rem 0;
+      max-width: 700px;
+    }
+
+    .post-body p {
+      margin-bottom: 1.2rem;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--fg);
+      opacity: 0.9;
+    }
+
+    .post-body p:last-child { margin-bottom: 0; }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 2rem;
+      padding-bottom: 3rem;
+      color: var(--aqua);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.15s;
+    }
+
+    .back-link:hover { color: var(--green); }
+
+    /* 404 view */
+    .four-oh-four {
+      padding: 4rem 0;
+    }
+
+    .four-oh-four h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 500;
+      color: var(--fg-bright);
+      margin-bottom: 0.5rem;
+    }
+
+    .four-oh-four p {
+      color: var(--fg-dim);
+      margin-bottom: 1.5rem;
+    }
+
+    .four-oh-four a {
+      color: var(--aqua);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .four-oh-four a:hover { color: var(--green); }
+
+    .loading {
+      color: var(--fg-dim);
+      font-style: italic;
+      padding: 3rem 0;
+    }
+
+    .error { color: var(--orange); }
+
+    .tildes { padding: 2rem 0 6rem; }
+
+    .tildes span {
+      display: block;
+      color: var(--blue);
+      font-size: 14px;
+      line-height: 1.5;
+      user-select: none;
+    }
+
+    .statusline {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: var(--bg0);
+      border-top: 1px solid var(--bg1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+      font-size: 12px;
+      min-height: 1.75rem;
+    }
+
+    .status-left, .status-right { display: flex; align-items: center; }
+
+    .mode {
+      background: var(--green);
+      color: var(--bg);
+      padding: 0.1rem 0.5rem;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .status-sep { color: var(--bg2); margin: 0 0.5rem; }
+    .status-file { color: var(--fg); font-size: 12px; }
+    .status-right { color: var(--fg-dim); font-size: 11px; }
+
+    @media (max-width: 768px) {
+      .buffer { padding: 0 1.25rem; }
+      .tabs { padding: 0 0.5rem; }
+      .tab { padding: 0.4rem 0.5rem; font-size: 11px; }
+      .post-header { padding: 2rem 0 1.5rem; }
+      .statusline { padding: 0 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="editor">
+
+    <nav class="tabbar">
+      <div class="tabs">
+        <a href="/" class="tab">about.md</a>
+        <a href="/#projects" class="tab">projects.md</a>
+        <a href="/#research" class="tab">research.md</a>
+        <a href="/#awards" class="tab">awards.md</a>
+        <a href="/blog/" class="tab" id="blog-tab">blog/</a>
+        <a href="/resume.pdf" class="tab" download>resume.pdf</a>
+        <a href="mailto:jasveerdhillon05@gmail.com" class="tab">contact</a>
+      </div>
+    </nav>
+
+    <main class="buffer" id="content">
+      <p class="loading">loading...</p>
+    </main>
+
+    <footer class="statusline">
+      <div class="status-left">
+        <span class="mode">NORMAL</span>
+        <span class="status-sep">|</span>
+        <span class="status-file" id="status-file">404</span>
+      </div>
+      <div class="status-right">
+        <span>utf-8</span>
+        <span class="status-sep">|</span>
+        <span>Toronto</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    var REPO = 'JasveerD/JasveerD.github.io';
+    var RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/main/blog/posts/';
+
+    var path = window.location.pathname.replace(/\/$/, '');
+    var blogMatch = path.match(/^\/blog\/(.+)$/);
+    var content = document.getElementById('content');
+    var statusFile = document.getElementById('status-file');
+    var blogTab = document.getElementById('blog-tab');
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateStr) {
+      var parts = dateStr.split('-');
+      var months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun',
+                     'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      return months[parseInt(parts[1], 10) - 1] + ' ' + parseInt(parts[2], 10) + ', ' + parts[0];
+    }
+
+    function parsePost(text) {
+      var lines = text.split('\n');
+      var title = lines[0] || 'untitled';
+      var date = lines[1] || '';
+      var bodyStart = 2;
+      if (lines[2] && lines[2].trim() === '') bodyStart = 3;
+      var body = lines.slice(bodyStart).join('\n').trim();
+      return { title: title, date: date.trim(), body: body };
+    }
+
+    function renderPost(slug) {
+      blogTab.classList.add('active');
+      document.title = 'blog — jasveer dhillon';
+
+      fetch(RAW_BASE + slug + '.txt')
+        .then(function (res) {
+          if (!res.ok) throw new Error('not found');
+          return res.text();
+        })
+        .then(function (text) {
+          var post = parsePost(text);
+          statusFile.textContent = slug + '.txt';
+          document.title = post.title + ' — jasveer dhillon';
+
+          var paragraphs = post.body.split(/\n\n+/).map(function (p) {
+            return '<p>' + escapeHtml(p.trim()).replace(/\n/g, '<br>') + '</p>';
+          }).join('');
+
+          content.innerHTML =
+            '<div class="post-header">' +
+              '<p class="comment">-- blog/' + escapeHtml(slug) + '.txt</p>' +
+              '<h1>' + escapeHtml(post.title) + '</h1>' +
+              '<span class="date">' + formatDate(post.date) + '</span>' +
+            '</div>' +
+            '<div class="post-body">' + paragraphs + '</div>' +
+            '<a class="back-link" href="/blog/">← back to posts</a>' +
+            '<div class="tildes" aria-hidden="true">' +
+              '<span>~</span><span>~</span><span>~</span><span>~</span>' +
+              '<span>~</span><span>~</span><span>~</span><span>~</span>' +
+            '</div>';
+        })
+        .catch(function () {
+          render404();
+        });
+    }
+
+    function render404() {
+      statusFile.textContent = '404';
+      content.innerHTML =
+        '<div class="four-oh-four">' +
+          '<p class="comment">-- E484: file not found</p>' +
+          '<h1>404</h1>' +
+          '<p>there\'s nothing here.</p>' +
+          '<a href="/">← back to home</a>' +
+        '</div>' +
+        '<div class="tildes" aria-hidden="true">' +
+          '<span>~</span><span>~</span><span>~</span><span>~</span>' +
+          '<span>~</span><span>~</span><span>~</span><span>~</span>' +
+        '</div>';
+    }
+
+    if (blogMatch) {
+      renderPost(blogMatch[1]);
+    } else {
+      render404();
+    }
+  </script>
+</body>
+</html>
