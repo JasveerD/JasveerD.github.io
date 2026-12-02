@@ -6,10 +6,17 @@
   <title>jasveer dhillon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <svg class="grain-svg" aria-hidden="true">
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain)"/>
+  </svg>
 
   <button class="menu-toggle" aria-label="Menu">menu</button>
   <div class="sidebar-overlay"></div>
@@ -34,26 +41,29 @@
   <main>
 
     <section id="about" class="hero">
-      <div class="hero-eyebrow">systems · hpc · compilers</div>
-      <h1>Jasveer<br>Dhillon.</h1>
-      <p class="hero-tagline">Undefined behaviour,<br><em>defined results.</em></p>
-      <p class="hero-bio">
-        <span data-year-start="2024">Third-year</span> Computer Science student at York University
-        with a strong background in physics. I work primarily in C++ and spend most of my time
-        thinking about algorithms, memory, and systems-level problems. I'm drawn to the parts of
-        computing where the underlying hardware still matters. Currently doing computational materials
-        research in the Pisana Lab.
-      </p>
+      <canvas id="hero-canvas" class="hero-canvas"></canvas>
+      <div class="hero-content">
+        <div class="hero-eyebrow">systems, hpc, compilers</div>
+        <h1>Jasveer<br>Dhillon</h1>
+        <p class="hero-tagline">Undefined behaviour, <em>defined results.</em></p>
+        <p class="hero-bio">
+          <span data-year-start="2024">Third-year</span> Computer Science student at York University
+          with a strong background in physics. I work primarily in C++ and spend most of my time
+          thinking about algorithms, memory, and systems-level problems. I'm drawn to the parts of
+          computing where the underlying hardware still matters. Currently doing computational materials
+          research in the Pisana Lab.
+        </p>
+      </div>
     </section>
 
     <section id="projects">
-      <h2 class="section-heading reveal">Projects</h2>
+      <h2 class="section-heading">Projects</h2>
 
-      <a class="project reveal" href="https://github.com/JasveerD/llvm-opt-passes" target="_blank" rel="noopener">
+      <a class="project" href="https://github.com/JasveerD/llvm-opt-passes" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>LLVM Optimization Passes</h3>
-            <span class="badge wip">in progress</span>
+            <span class="badge wip">[wip]</span>
           </div>
           <p class="project-sub">out-of-tree passes · lit + filecheck tests · llvm trunk</p>
           <p class="project-desc">
@@ -68,7 +78,7 @@
         </div>
       </a>
 
-      <a class="project reveal" href="https://github.com/JasveerD/contra-stage1-skip" target="_blank" rel="noopener">
+      <a class="project" href="https://github.com/JasveerD/contra-stage1-skip" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>Contra Stage 1 Skip Investigation</h3>
@@ -86,7 +96,7 @@
         </div>
       </a>
 
-      <a class="project reveal" href="https://github.com/JasveerD/neural-net" target="_blank" rel="noopener">
+      <a class="project" href="https://github.com/JasveerD/neural-net" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>Neural Network from Scratch</h3>
@@ -105,7 +115,7 @@
         </div>
       </a>
 
-      <a class="project reveal" href="https://github.com/JasveerD/materials-predictor" target="_blank" rel="noopener">
+      <a class="project" href="https://github.com/JasveerD/materials-predictor" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>Materials Band Gap Predictor</h3>
@@ -123,7 +133,7 @@
         </div>
       </a>
 
-      <a class="project reveal" href="https://github.com/JasveerD/code-reviewer" target="_blank" rel="noopener">
+      <a class="project" href="https://github.com/JasveerD/code-reviewer" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>code-reviewer</h3>
@@ -141,11 +151,11 @@
         </div>
       </a>
 
-      <a class="project reveal" href="https://jasveerd.github.io/portfolio-tracker/" target="_blank" rel="noopener">
+      <a class="project" href="https://jasveerd.github.io/portfolio-tracker/" target="_blank" rel="noopener">
         <div class="project-inner">
           <div class="project-top">
             <h3>Portfolio Tracker</h3>
-            <span class="badge live">live</span>
+            <span class="badge live">[live]</span>
           </div>
           <p class="project-sub">5 strategies · client-side backtesting · github pages</p>
           <p class="project-desc">
@@ -162,10 +172,14 @@
 
     </section>
 
-    <section id="research">
-      <h2 class="section-heading reveal">Research</h2>
+    <div class="scene">
+      <canvas id="flow-canvas" class="scene-canvas"></canvas>
+    </div>
 
-      <div class="research-block reveal">
+    <section id="research">
+      <h2 class="section-heading">Research</h2>
+
+      <div class="research-block">
         <h3>Computational Screening of Materials for Anisotropic Lattice Thermal Transport</h3>
         <p class="role">NSERC USRA + LURA · Pisana Lab, York University · May 2026 – Present</p>
         <p>
@@ -180,7 +194,7 @@
         </div>
       </div>
 
-      <div class="research-block reveal">
+      <div class="research-block">
         <h3>Graphene as a Material for Tritium and Deuterium Separation in Water</h3>
         <p class="role">NSERC USRA · Pisana Lab, York University · May 2025 – Aug. 2025</p>
         <p>
@@ -196,10 +210,14 @@
       </div>
     </section>
 
-    <section id="awards">
-      <h2 class="section-heading reveal">Awards</h2>
+    <div class="scene">
+      <canvas id="contour-canvas" class="scene-canvas"></canvas>
+    </div>
 
-      <div class="award reveal">
+    <section id="awards">
+      <h2 class="section-heading">Awards</h2>
+
+      <div class="award">
         <h3>NSERC Undergraduate Student Research Award (USRA)</h3>
         <p>
           Competitive national research award from the Natural Sciences and Engineering Research
@@ -207,7 +225,7 @@
         </p>
       </div>
 
-      <div class="award reveal">
+      <div class="award">
         <h3>Lassonde Undergraduate Research Award (LURA)</h3>
         <p>
           Competitive faculty-level research award from the Lassonde School of Engineering,
@@ -215,12 +233,12 @@
         </p>
       </div>
 
-      <div class="award reveal">
+      <div class="award">
         <h3>Denise Hobbins Prize</h3>
         <p>Awarded for the highest average in first-year physics courses at York University.</p>
       </div>
 
-      <div class="award reveal">
+      <div class="award">
         <h3>Dean's Honour Roll</h3>
         <p>
           Recognized for academic excellence across the academic year at York University's
