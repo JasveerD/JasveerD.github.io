@@ -6,23 +6,21 @@
   <title>blog — jasveer dhillon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #1d2021;
-      --bg0: #282828;
-      --bg1: #3c3836;
-      --bg2: #504945;
-      --fg: #ebdbb2;
-      --fg-dim: #928374;
-      --fg-bright: #fbf1c7;
-      --green: #b8bb26;
-      --yellow: #fabd2f;
-      --blue: #83a598;
-      --aqua: #8ec07c;
-      --orange: #fe8019;
+      --bg: #1c1917;
+      --bg-warm: #292524;
+      --border: #3f3833;
+      --fg: #e7e0d6;
+      --fg-dim: #a8a29e;
+      --fg-bright: #faf5ef;
+      --accent: #d6a756;
+      --link: #c4a882;
+      --link-hover: #e7d4b5;
+      --serif: 'Instrument Serif', Georgia, serif;
       --mono: 'JetBrains Mono', monospace;
     }
 
@@ -35,73 +33,105 @@
       font-size: 14px;
       line-height: 1.7;
       min-height: 100vh;
-    }
-
-    .editor {
       display: flex;
-      flex-direction: column;
-      min-height: 100vh;
     }
 
-    .tabbar {
+    .sidebar {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: var(--bg0);
-      border-bottom: 1px solid var(--bg1);
-    }
-
-    .tabs {
+      height: 100vh;
+      width: 200px;
+      min-width: 200px;
+      padding: 2.5rem 1.5rem;
       display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 1rem;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 10;
     }
 
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab {
+    .logo {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-style: italic;
+      color: var(--fg-bright);
+      text-decoration: none;
+      margin-bottom: 3rem;
       display: block;
-      padding: 0.45rem 0.9rem;
-      font-family: var(--mono);
+    }
+
+    nav { display: flex; flex-direction: column; gap: 0.15rem; }
+
+    .nav-link {
+      font-family: var(--serif);
+      font-size: 18px;
+      color: var(--fg-dim);
+      text-decoration: none;
+      padding: 0.3rem 0;
+      transition: color 0.15s;
+      position: relative;
+    }
+
+    .nav-link:hover { color: var(--fg-bright); }
+
+    .nav-link.active {
+      color: var(--fg-bright);
+    }
+
+    .nav-link.active::before {
+      content: '';
+      position: absolute;
+      left: -1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: var(--accent);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .sidebar-footer a {
       font-size: 12px;
       color: var(--fg-dim);
       text-decoration: none;
-      white-space: nowrap;
-      border-right: 1px solid var(--bg1);
-      transition: color 0.15s, background 0.15s;
+      transition: color 0.15s;
     }
 
-    .tab:first-child { border-left: 1px solid var(--bg1); }
-    .tab:hover { color: var(--fg); background: var(--bg1); }
+    .sidebar-footer a:hover { color: var(--link-hover); }
 
-    .tab.active {
-      color: var(--fg-bright);
-      background: var(--bg);
-      box-shadow: inset 0 2px 0 var(--green);
-    }
-
-    .buffer {
+    main {
       flex: 1;
-      max-width: 1000px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 2.5rem;
+      min-width: 0;
+      max-width: 900px;
+      padding: 0 4rem;
     }
 
     .header {
-      padding: 3rem 0;
-      border-bottom: 1px solid var(--bg1);
+      padding: 6rem 0 3rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    .header .comment { color: var(--fg-dim); font-style: italic; margin-bottom: 0.75rem; }
+    .header-eyebrow {
+      font-size: 12px;
+      color: var(--fg-dim);
+      letter-spacing: 0.06em;
+      margin-bottom: 1.5rem;
+    }
 
     .header h1 {
-      font-size: clamp(1.5rem, 3.5vw, 2rem);
-      font-weight: 500;
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      font-weight: 400;
+      font-style: italic;
       color: var(--fg-bright);
-      line-height: 1.2;
-      margin-bottom: 0.25rem;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
     }
 
     .header p {
@@ -109,16 +139,15 @@
       font-size: 13px;
     }
 
-    .posts { padding: 2rem 0; }
+    .posts { padding: 2rem 0 4rem; }
 
     .post-link {
       display: block;
       padding: 1.5rem 0;
-      border-top: 1px solid var(--bg1);
+      border-top: 1px solid var(--border);
       text-decoration: none;
       color: inherit;
       position: relative;
-      transition: background 0.15s;
     }
 
     .post-link:first-child { border-top: none; padding-top: 0; }
@@ -128,20 +157,22 @@
       position: absolute;
       right: 0;
       top: 1.5rem;
+      font-family: var(--mono);
       color: var(--fg-dim);
       font-size: 14px;
-      opacity: 0.3;
+      opacity: 0.2;
       transition: opacity 0.15s, color 0.15s;
     }
 
     .post-link:first-child::after { top: 0; }
 
-    .post-link:hover::after { opacity: 1; color: var(--aqua); }
-    .post-link:hover .post-title { color: var(--blue); }
+    .post-link:hover::after { opacity: 1; color: var(--accent); }
+    .post-link:hover .post-title { color: var(--accent); }
 
     .post-title {
-      font-size: 15px;
-      font-weight: 500;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 400;
       color: var(--fg-bright);
       transition: color 0.15s;
       margin-bottom: 0.2rem;
@@ -157,7 +188,7 @@
       color: var(--fg);
       opacity: 0.7;
       margin-top: 0.4rem;
-      max-width: 640px;
+      max-width: 580px;
     }
 
     .loading, .error, .empty {
@@ -166,105 +197,108 @@
       padding: 2rem 0;
     }
 
-    .error { color: var(--orange); }
+    .error { color: var(--accent); }
 
-    .tildes { padding: 2rem 0 6rem; }
-
-    .tildes span {
-      display: block;
-      color: var(--blue);
-      font-size: 14px;
-      line-height: 1.5;
-      user-select: none;
-    }
-
-    .statusline {
-      position: sticky;
-      bottom: 0;
-      z-index: 10;
-      background: var(--bg0);
-      border-top: 1px solid var(--bg1);
+    .page-footer {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 0 1rem;
+      padding: 2rem 0 3rem;
       font-size: 12px;
-      min-height: 1.75rem;
+      color: var(--fg-dim);
     }
 
-    .status-left, .status-right { display: flex; align-items: center; }
-
-    .mode {
-      background: var(--green);
-      color: var(--bg);
-      padding: 0.1rem 0.5rem;
-      font-weight: 500;
-      font-size: 11px;
-      letter-spacing: 0.04em;
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 100;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      border-radius: 2px;
     }
 
-    .status-sep { color: var(--bg2); margin: 0 0.5rem; }
-    .status-file { color: var(--fg); font-size: 12px; }
-    .status-right { color: var(--fg-dim); font-size: 11px; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9;
+    }
+
+    .sidebar-overlay.open { display: block; }
 
     @media (max-width: 768px) {
-      .buffer { padding: 0 1.25rem; }
-      .tabs { padding: 0 0.5rem; }
-      .tab { padding: 0.4rem 0.5rem; font-size: 11px; }
-      .header { padding: 2rem 0; }
-      .header h1 { font-size: clamp(1.2rem, 5vw, 1.5rem); }
-      .statusline { padding: 0 0.5rem; }
+      body { display: block; }
+      .menu-toggle { display: block; }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 220px;
+        min-width: 220px;
+        height: 100vh;
+        transition: left 0.25s ease;
+      }
+
+      .sidebar.open { left: 0; }
+
+      main {
+        padding: 0 1.5rem;
+        padding-top: 3.5rem;
+      }
+
+      .header { padding: 2rem 0 2rem; }
+      .header h1 { font-size: clamp(2rem, 8vw, 2.5rem); }
     }
   </style>
 </head>
 <body>
-  <div class="editor">
 
-    <nav class="tabbar">
-      <div class="tabs">
-        <a href="/" class="tab">about.md</a>
-        <a href="/#projects" class="tab">projects.md</a>
-        <a href="/#research" class="tab">research.md</a>
-        <a href="/#awards" class="tab">awards.md</a>
-        <a href="/blog/" class="tab active">blog/</a>
-        <a href="/resume.pdf" class="tab" download>resume.pdf</a>
-        <a href="mailto:jasveerdhillon05@gmail.com" class="tab">contact</a>
-      </div>
+  <button class="menu-toggle" aria-label="Menu">menu</button>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <a href="/" class="logo">jd</a>
+    <nav>
+      <a href="/" class="nav-link">About</a>
+      <a href="/#projects" class="nav-link">Projects</a>
+      <a href="/#research" class="nav-link">Research</a>
+      <a href="/#awards" class="nav-link">Awards</a>
+      <a href="/blog/" class="nav-link active">Blog</a>
     </nav>
+    <div class="sidebar-footer">
+      <a href="https://github.com/JasveerD" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/jasveerd/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/resume.pdf" download>Resume</a>
+      <a href="mailto:jasveerdhillon05@gmail.com">Contact</a>
+    </div>
+  </aside>
 
-    <main class="buffer">
+  <main>
 
-      <div class="header">
-        <p class="comment">-- blog</p>
-        <h1>posts</h1>
-        <p>plain text, committed and pushed</p>
-      </div>
+    <div class="header">
+      <p class="header-eyebrow">blog</p>
+      <h1>Posts.</h1>
+      <p>plain text, committed and pushed</p>
+    </div>
 
-      <div class="posts" id="posts">
-        <p class="loading">fetching posts...</p>
-      </div>
+    <div class="posts" id="posts">
+      <p class="loading">fetching posts...</p>
+    </div>
 
-      <div class="tildes" aria-hidden="true">
-        <span>~</span><span>~</span><span>~</span><span>~</span>
-        <span>~</span><span>~</span><span>~</span><span>~</span>
-      </div>
-
-    </main>
-
-    <footer class="statusline">
-      <div class="status-left">
-        <span class="mode">NORMAL</span>
-        <span class="status-sep">|</span>
-        <span class="status-file">blog/</span>
-      </div>
-      <div class="status-right">
-        <span>utf-8</span>
-        <span class="status-sep">|</span>
-        <span>Toronto</span>
-      </div>
+    <footer class="page-footer">
+      <span>&copy; 2026 Jasveer Dhillon</span>
+      <span>Toronto</span>
     </footer>
 
-  </div>
+  </main>
 
   <script>
     var REPO = 'JasveerD/JasveerD.github.io';
@@ -303,7 +337,7 @@
         });
 
         if (txtFiles.length === 0) {
-          container.innerHTML = '<p class="empty">~ no posts yet ~</p>';
+          container.innerHTML = '<p class="empty">no posts yet.</p>';
           return;
         }
 
@@ -336,6 +370,23 @@
       .catch(function () {
         container.innerHTML = '<p class="error">failed to load posts. try refreshing.</p>';
       });
+
+    // Mobile menu
+    var toggle = document.querySelector('.menu-toggle');
+    var sidebar = document.querySelector('.sidebar');
+    var overlay = document.querySelector('.sidebar-overlay');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+        if (overlay) overlay.classList.toggle('open');
+      });
+      if (overlay) {
+        overlay.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('open');
+        });
+      }
+    }
   </script>
 </body>
 </html>

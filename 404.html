@@ -6,23 +6,21 @@
   <title>jasveer dhillon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #1d2021;
-      --bg0: #282828;
-      --bg1: #3c3836;
-      --bg2: #504945;
-      --fg: #ebdbb2;
-      --fg-dim: #928374;
-      --fg-bright: #fbf1c7;
-      --green: #b8bb26;
-      --yellow: #fabd2f;
-      --blue: #83a598;
-      --aqua: #8ec07c;
-      --orange: #fe8019;
+      --bg: #1c1917;
+      --bg-warm: #292524;
+      --border: #3f3833;
+      --fg: #e7e0d6;
+      --fg-dim: #a8a29e;
+      --fg-bright: #faf5ef;
+      --accent: #d6a756;
+      --link: #c4a882;
+      --link-hover: #e7d4b5;
+      --serif: 'Instrument Serif', Georgia, serif;
       --mono: 'JetBrains Mono', monospace;
     }
 
@@ -35,74 +33,106 @@
       font-size: 14px;
       line-height: 1.7;
       min-height: 100vh;
-    }
-
-    .editor {
       display: flex;
-      flex-direction: column;
-      min-height: 100vh;
     }
 
-    .tabbar {
+    .sidebar {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: var(--bg0);
-      border-bottom: 1px solid var(--bg1);
-    }
-
-    .tabs {
+      height: 100vh;
+      width: 200px;
+      min-width: 200px;
+      padding: 2.5rem 1.5rem;
       display: flex;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 1rem;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 10;
     }
 
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab {
+    .logo {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-style: italic;
+      color: var(--fg-bright);
+      text-decoration: none;
+      margin-bottom: 3rem;
       display: block;
-      padding: 0.45rem 0.9rem;
-      font-family: var(--mono);
+    }
+
+    nav { display: flex; flex-direction: column; gap: 0.15rem; }
+
+    .nav-link {
+      font-family: var(--serif);
+      font-size: 18px;
+      color: var(--fg-dim);
+      text-decoration: none;
+      padding: 0.3rem 0;
+      transition: color 0.15s;
+      position: relative;
+    }
+
+    .nav-link:hover { color: var(--fg-bright); }
+
+    .nav-link.active {
+      color: var(--fg-bright);
+    }
+
+    .nav-link.active::before {
+      content: '';
+      position: absolute;
+      left: -1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: var(--accent);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .sidebar-footer a {
       font-size: 12px;
       color: var(--fg-dim);
       text-decoration: none;
-      white-space: nowrap;
-      border-right: 1px solid var(--bg1);
-      transition: color 0.15s, background 0.15s;
+      transition: color 0.15s;
     }
 
-    .tab:first-child { border-left: 1px solid var(--bg1); }
-    .tab:hover { color: var(--fg); background: var(--bg1); }
+    .sidebar-footer a:hover { color: var(--link-hover); }
 
-    .tab.active {
-      color: var(--fg-bright);
-      background: var(--bg);
-      box-shadow: inset 0 2px 0 var(--green);
-    }
-
-    .buffer {
+    main {
       flex: 1;
-      max-width: 1000px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 2.5rem;
+      min-width: 0;
+      max-width: 900px;
+      padding: 0 4rem;
     }
 
     /* Post view */
     .post-header {
-      padding: 3rem 0 2rem;
-      border-bottom: 1px solid var(--bg1);
+      padding: 6rem 0 2rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    .post-header .comment { color: var(--fg-dim); font-style: italic; margin-bottom: 0.75rem; }
+    .post-header .eyebrow {
+      font-size: 12px;
+      color: var(--fg-dim);
+      letter-spacing: 0.06em;
+      margin-bottom: 1.5rem;
+    }
 
     .post-header h1 {
-      font-size: clamp(1.5rem, 3.5vw, 2rem);
-      font-weight: 500;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 400;
+      font-style: italic;
       color: var(--fg-bright);
-      line-height: 1.3;
-      margin-bottom: 0.5rem;
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
     }
 
     .post-header .date {
@@ -111,42 +141,50 @@
     }
 
     .post-body {
-      padding: 2rem 0;
-      max-width: 700px;
+      padding: 2.5rem 0;
+      max-width: 620px;
     }
 
     .post-body p {
       margin-bottom: 1.2rem;
       font-size: 14px;
-      line-height: 1.8;
+      line-height: 1.9;
       color: var(--fg);
-      opacity: 0.9;
+      opacity: 0.85;
     }
 
     .post-body p:last-child { margin-bottom: 0; }
 
     .back-link {
       display: inline-block;
-      margin-top: 2rem;
-      padding-bottom: 3rem;
-      color: var(--aqua);
+      margin-bottom: 3rem;
+      color: var(--link);
       text-decoration: none;
       font-size: 13px;
       transition: color 0.15s;
     }
 
-    .back-link:hover { color: var(--green); }
+    .back-link:hover { color: var(--accent); }
 
     /* 404 view */
     .four-oh-four {
-      padding: 4rem 0;
+      padding: 6rem 0 4rem;
+    }
+
+    .four-oh-four .eyebrow {
+      font-size: 12px;
+      color: var(--fg-dim);
+      letter-spacing: 0.06em;
+      margin-bottom: 1.5rem;
     }
 
     .four-oh-four h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      font-weight: 500;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 7vw, 5rem);
+      font-weight: 400;
+      font-style: italic;
       color: var(--fg-bright);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .four-oh-four p {
@@ -155,102 +193,104 @@
     }
 
     .four-oh-four a {
-      color: var(--aqua);
+      color: var(--link);
       text-decoration: none;
       transition: color 0.15s;
     }
 
-    .four-oh-four a:hover { color: var(--green); }
+    .four-oh-four a:hover { color: var(--accent); }
 
     .loading {
       color: var(--fg-dim);
       font-style: italic;
-      padding: 3rem 0;
+      padding: 6rem 0;
     }
 
-    .error { color: var(--orange); }
-
-    .tildes { padding: 2rem 0 6rem; }
-
-    .tildes span {
-      display: block;
-      color: var(--blue);
-      font-size: 14px;
-      line-height: 1.5;
-      user-select: none;
-    }
-
-    .statusline {
-      position: sticky;
-      bottom: 0;
-      z-index: 10;
-      background: var(--bg0);
-      border-top: 1px solid var(--bg1);
+    .page-footer {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 0 1rem;
+      padding: 2rem 0 3rem;
       font-size: 12px;
-      min-height: 1.75rem;
+      color: var(--fg-dim);
     }
 
-    .status-left, .status-right { display: flex; align-items: center; }
-
-    .mode {
-      background: var(--green);
-      color: var(--bg);
-      padding: 0.1rem 0.5rem;
-      font-weight: 500;
-      font-size: 11px;
-      letter-spacing: 0.04em;
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 100;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      border-radius: 2px;
     }
 
-    .status-sep { color: var(--bg2); margin: 0 0.5rem; }
-    .status-file { color: var(--fg); font-size: 12px; }
-    .status-right { color: var(--fg-dim); font-size: 11px; }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9;
+    }
+
+    .sidebar-overlay.open { display: block; }
 
     @media (max-width: 768px) {
-      .buffer { padding: 0 1.25rem; }
-      .tabs { padding: 0 0.5rem; }
-      .tab { padding: 0.4rem 0.5rem; font-size: 11px; }
+      body { display: block; }
+      .menu-toggle { display: block; }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 220px;
+        min-width: 220px;
+        height: 100vh;
+        transition: left 0.25s ease;
+      }
+
+      .sidebar.open { left: 0; }
+
+      main {
+        padding: 0 1.5rem;
+        padding-top: 3.5rem;
+      }
+
       .post-header { padding: 2rem 0 1.5rem; }
-      .statusline { padding: 0 0.5rem; }
+      .four-oh-four { padding: 3rem 0 2rem; }
     }
   </style>
 </head>
 <body>
-  <div class="editor">
 
-    <nav class="tabbar">
-      <div class="tabs">
-        <a href="/" class="tab">about.md</a>
-        <a href="/#projects" class="tab">projects.md</a>
-        <a href="/#research" class="tab">research.md</a>
-        <a href="/#awards" class="tab">awards.md</a>
-        <a href="/blog/" class="tab" id="blog-tab">blog/</a>
-        <a href="/resume.pdf" class="tab" download>resume.pdf</a>
-        <a href="mailto:jasveerdhillon05@gmail.com" class="tab">contact</a>
-      </div>
+  <button class="menu-toggle" aria-label="Menu">menu</button>
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar">
+    <a href="/" class="logo">jd</a>
+    <nav>
+      <a href="/" class="nav-link">About</a>
+      <a href="/#projects" class="nav-link">Projects</a>
+      <a href="/#research" class="nav-link">Research</a>
+      <a href="/#awards" class="nav-link">Awards</a>
+      <a href="/blog/" class="nav-link" id="blog-nav">Blog</a>
     </nav>
+    <div class="sidebar-footer">
+      <a href="https://github.com/JasveerD" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/jasveerd/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/resume.pdf" download>Resume</a>
+      <a href="mailto:jasveerdhillon05@gmail.com">Contact</a>
+    </div>
+  </aside>
 
-    <main class="buffer" id="content">
-      <p class="loading">loading...</p>
-    </main>
-
-    <footer class="statusline">
-      <div class="status-left">
-        <span class="mode">NORMAL</span>
-        <span class="status-sep">|</span>
-        <span class="status-file" id="status-file">404</span>
-      </div>
-      <div class="status-right">
-        <span>utf-8</span>
-        <span class="status-sep">|</span>
-        <span>Toronto</span>
-      </div>
-    </footer>
-
-  </div>
+  <main id="content">
+    <p class="loading">loading...</p>
+  </main>
 
   <script>
     var REPO = 'JasveerD/JasveerD.github.io';
@@ -259,8 +299,7 @@
     var path = window.location.pathname.replace(/\/$/, '');
     var blogMatch = path.match(/^\/blog\/(.+)$/);
     var content = document.getElementById('content');
-    var statusFile = document.getElementById('status-file');
-    var blogTab = document.getElementById('blog-tab');
+    var blogNav = document.getElementById('blog-nav');
 
     function escapeHtml(text) {
       var div = document.createElement('div');
@@ -286,7 +325,7 @@
     }
 
     function renderPost(slug) {
-      blogTab.classList.add('active');
+      if (blogNav) blogNav.classList.add('active');
       document.title = 'blog — jasveer dhillon';
 
       fetch(RAW_BASE + slug + '.txt')
@@ -296,7 +335,6 @@
         })
         .then(function (text) {
           var post = parsePost(text);
-          statusFile.textContent = slug + '.txt';
           document.title = post.title + ' — jasveer dhillon';
 
           var paragraphs = post.body.split(/\n\n+/).map(function (p) {
@@ -305,16 +343,16 @@
 
           content.innerHTML =
             '<div class="post-header">' +
-              '<p class="comment">-- blog/' + escapeHtml(slug) + '.txt</p>' +
+              '<p class="eyebrow">blog / ' + escapeHtml(slug) + '.txt</p>' +
               '<h1>' + escapeHtml(post.title) + '</h1>' +
               '<span class="date">' + formatDate(post.date) + '</span>' +
             '</div>' +
             '<div class="post-body">' + paragraphs + '</div>' +
             '<a class="back-link" href="/blog/">← back to posts</a>' +
-            '<div class="tildes" aria-hidden="true">' +
-              '<span>~</span><span>~</span><span>~</span><span>~</span>' +
-              '<span>~</span><span>~</span><span>~</span><span>~</span>' +
-            '</div>';
+            '<footer class="page-footer">' +
+              '<span>&copy; 2026 Jasveer Dhillon</span>' +
+              '<span>Toronto</span>' +
+            '</footer>';
         })
         .catch(function () {
           render404();
@@ -322,24 +360,40 @@
     }
 
     function render404() {
-      statusFile.textContent = '404';
       content.innerHTML =
         '<div class="four-oh-four">' +
-          '<p class="comment">-- E484: file not found</p>' +
-          '<h1>404</h1>' +
+          '<p class="eyebrow">file not found</p>' +
+          '<h1>404.</h1>' +
           '<p>there\'s nothing here.</p>' +
           '<a href="/">← back to home</a>' +
         '</div>' +
-        '<div class="tildes" aria-hidden="true">' +
-          '<span>~</span><span>~</span><span>~</span><span>~</span>' +
-          '<span>~</span><span>~</span><span>~</span><span>~</span>' +
-        '</div>';
+        '<footer class="page-footer">' +
+          '<span>&copy; 2026 Jasveer Dhillon</span>' +
+          '<span>Toronto</span>' +
+        '</footer>';
     }
 
     if (blogMatch) {
       renderPost(blogMatch[1]);
     } else {
       render404();
+    }
+
+    // Mobile menu
+    var toggle = document.querySelector('.menu-toggle');
+    var sidebar = document.querySelector('.sidebar');
+    var overlay = document.querySelector('.sidebar-overlay');
+    if (toggle && sidebar) {
+      toggle.addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+        if (overlay) overlay.classList.toggle('open');
+      });
+      if (overlay) {
+        overlay.addEventListener('click', function () {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('open');
+        });
+      }
     }
   </script>
 </body>

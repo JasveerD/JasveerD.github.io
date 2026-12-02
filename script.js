@@ -29,22 +29,49 @@
     }
   }
 
-  // Tab highlighting + status bar update on scroll
+  // Sidebar nav scroll tracking
   var sections = document.querySelectorAll('main > section[id]');
-  var tabs = document.querySelectorAll('.tab[data-section]');
-  var statusFile = document.querySelector('.status-file');
-  var fileNames = { about: 'about.md', projects: 'projects.md', research: 'research.md', awards: 'awards.md' };
+  var navLinks = document.querySelectorAll('.nav-link[data-section]');
 
-  if (sections.length && tabs.length && !reduceMotion) {
+  if (sections.length && navLinks.length) {
     var sectionObs = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           var id = entry.target.id;
-          tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.section === id); });
-          if (statusFile && fileNames[id]) statusFile.textContent = fileNames[id];
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.dataset.section === id);
+          });
         }
       });
     }, { rootMargin: '-10% 0px -70% 0px' });
     sections.forEach(function (s) { sectionObs.observe(s); });
+  }
+
+  // Mobile menu
+  var sidebar = document.querySelector('.sidebar');
+  var overlay = document.querySelector('.sidebar-overlay');
+  var toggle = document.querySelector('.menu-toggle');
+
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      sidebar.classList.toggle('open');
+      if (overlay) overlay.classList.toggle('open');
+    });
+
+    if (overlay) {
+      overlay.addEventListener('click', function () {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+      });
+    }
+
+    navLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('open');
+          if (overlay) overlay.classList.remove('open');
+        }
+      });
+    });
   }
 })();
