@@ -199,179 +199,6 @@
   }
 
   // ========================================
-  // CFG Art (amber accent)
-  // ========================================
-  function drawCFG(canvas) {
-    var setup = setupCanvas(canvas);
-    if (!setup) return;
-    var ctx = setup.ctx, W = setup.w, H = setup.h;
-
-    var blocks = [];
-    var cols = W < 600 ? 4 : 7;
-    var rows = W < 600 ? 5 : 6;
-    var bw = W / (cols + 1);
-    var bh = H / (rows + 1.5);
-
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        if (Math.random() > 0.55) continue;
-        var x = bw * (c + 0.5) + (Math.random() - 0.5) * bw * 0.3;
-        var y = bh * (r + 0.5) + (Math.random() - 0.5) * bh * 0.2;
-        var w = bw * (0.5 + Math.random() * 0.3);
-        var h = bh * (0.35 + Math.random() * 0.35);
-        blocks.push({ x: x, y: y, w: w, h: h, row: r, col: c });
-      }
-    }
-
-    for (var i = 0; i < blocks.length; i++) {
-      var b = blocks[i];
-      ctx.strokeStyle = 'rgba(240, 160, 64, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
-
-      var lineCount = Math.floor(b.h / 6);
-      for (var ln = 0; ln < lineCount; ln++) {
-        var ly = b.y + 4 + ln * 5;
-        if (ly > b.y + b.h - 3) break;
-        var lw = b.w * (0.3 + Math.random() * 0.5);
-        var lx = b.x + 3 + (ln === 0 ? 0 : Math.random() * 6);
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx + lw, ly);
-        ctx.strokeStyle = 'rgba(240, 160, 64, ' + (0.08 + Math.random() * 0.1) + ')';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-      }
-    }
-
-    for (var i = 0; i < blocks.length; i++) {
-      var from = blocks[i];
-      var candidates = blocks.filter(function (b) {
-        return b.row > from.row && b.row <= from.row + 2 && Math.abs(b.col - from.col) <= 2;
-      });
-      if (candidates.length === 0) continue;
-
-      var count = Math.min(candidates.length, 1 + Math.floor(Math.random() * 2));
-      for (var j = 0; j < count; j++) {
-        var to = candidates[Math.floor(Math.random() * candidates.length)];
-        var sx = from.x + from.w / 2;
-        var sy = from.y + from.h;
-        var ex = to.x + to.w / 2;
-        var ey = to.y;
-        var cp1x = sx + (ex - sx) * 0.1;
-        var cp1y = sy + (ey - sy) * 0.5;
-        var cp2x = ex - (ex - sx) * 0.1;
-        var cp2y = sy + (ey - sy) * 0.5;
-
-        var grad = ctx.createLinearGradient(sx, sy, ex, ey);
-        grad.addColorStop(0, 'rgba(240, 160, 64, 0.35)');
-        grad.addColorStop(1, 'rgba(240, 160, 64, 0.08)');
-
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        var angle = Math.atan2(ey - cp2y, ex - cp2x);
-        var arrowLen = 6;
-        ctx.beginPath();
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - arrowLen * Math.cos(angle - 0.4), ey - arrowLen * Math.sin(angle - 0.4));
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - arrowLen * Math.cos(angle + 0.4), ey - arrowLen * Math.sin(angle + 0.4));
-        ctx.strokeStyle = 'rgba(240, 160, 64, 0.3)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-    }
-  }
-
-  // ========================================
-  // Crystal Lattice (cyan accent)
-  // ========================================
-  function drawLattice(canvas) {
-    var setup = setupCanvas(canvas);
-    if (!setup) return;
-    var ctx = setup.ctx, W = setup.w, H = setup.h;
-
-    var spacing = W < 600 ? 36 : 44;
-    var a1 = { x: spacing, y: 0 };
-    var a2 = { x: spacing * 0.5, y: spacing * 0.866 };
-
-    var atoms = [];
-    var cols = Math.ceil(W / spacing) + 4;
-    var rows = Math.ceil(H / (spacing * 0.866)) + 4;
-
-    for (var r = -2; r < rows; r++) {
-      for (var c = -2; c < cols; c++) {
-        var x = c * a1.x + r * a2.x;
-        var y = c * a1.y + r * a2.y;
-        if (x > -spacing && x < W + spacing && y > -spacing && y < H + spacing) {
-          atoms.push({ x: x, y: y, r: r, c: c, accent: Math.random() < 0.12 });
-        }
-      }
-    }
-
-    for (var i = 0; i < atoms.length; i++) {
-      for (var j = i + 1; j < atoms.length; j++) {
-        var dx = atoms[i].x - atoms[j].x;
-        var dy = atoms[i].y - atoms[j].y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < spacing * 1.15) {
-          ctx.beginPath();
-          ctx.moveTo(atoms[i].x, atoms[i].y);
-          ctx.lineTo(atoms[j].x, atoms[j].y);
-          ctx.strokeStyle = 'rgba(86, 212, 200, 0.12)';
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-        }
-      }
-    }
-
-    for (var i = 0; i < atoms.length; i++) {
-      var a = atoms[i];
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, a.accent ? 3.5 : 2, 0, Math.PI * 2);
-
-      if (a.accent) {
-        ctx.fillStyle = 'rgba(86, 212, 200, 0.6)';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, 8, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(86, 212, 200, 0.08)';
-        ctx.fill();
-
-        var angle = Math.random() * Math.PI * 2;
-        var len = 12 + Math.random() * 10;
-        var ex = a.x + Math.cos(angle) * len;
-        var ey = a.y + Math.sin(angle) * len;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(ex, ey);
-        ctx.strokeStyle = 'rgba(86, 212, 200, 0.5)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        var arrowLen = 4;
-        ctx.beginPath();
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - arrowLen * Math.cos(angle - 0.5), ey - arrowLen * Math.sin(angle - 0.5));
-        ctx.moveTo(ex, ey);
-        ctx.lineTo(ex - arrowLen * Math.cos(angle + 0.5), ey - arrowLen * Math.sin(angle + 0.5));
-        ctx.strokeStyle = 'rgba(86, 212, 200, 0.5)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = 'rgba(86, 212, 200, 0.2)';
-        ctx.fill();
-      }
-    }
-  }
-
-  // ========================================
   // Typed Tagline
   // ========================================
   function initTyped() {
@@ -614,51 +441,288 @@
   }
 
   // ========================================
-  // Scroll Parallax for scene canvases
+  // Interludes: animated canvas visualizations
   // ========================================
-  function initParallax() {
-    if (reducedMotion) return;
+  var interludeCleanups = [];
 
-    var scenes = document.querySelectorAll('.scene-canvas');
-    if (!scenes.length) return;
+  function initInterludes() {
+    interludeCleanups.forEach(function (fn) { fn(); });
+    interludeCleanups = [];
+    document.querySelectorAll('.interlude-canvas').forEach(function (canvas) {
+      var type = canvas.dataset.type;
+      var cleanup = null;
+      if (type === 'tiling') cleanup = initTilingViz(canvas);
+      else if (type === 'lattice') cleanup = initLatticeViz(canvas);
+      if (cleanup) interludeCleanups.push(cleanup);
+    });
+  }
 
-    var ticking = false;
+  function initTilingViz(canvas) {
+    var setup = setupCanvas(canvas);
+    if (!setup) return null;
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
 
-    function update() {
-      var scrollY = window.scrollY;
-      var vh = window.innerHeight;
-      scenes.forEach(function (canvas) {
-        var rect = canvas.parentElement.getBoundingClientRect();
-        var center = rect.top + rect.height / 2;
-        var offset = (center - vh / 2) / vh;
-        var shift = offset * -20;
-        canvas.style.transform = 'translateY(' + shift + 'px)';
-      });
-      ticking = false;
+    if (reducedMotion) {
+      drawStaticTiles(ctx, W, H);
+      return null;
     }
 
-    window.addEventListener('scroll', function () {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    }, { passive: true });
+    var cellSize = 5, gap = 3, step = cellSize + gap, tileSize = 6;
+    var cols = Math.floor(W / step);
+    var rows = Math.floor(H / step);
+    var offsetX = (W - cols * step + gap) / 2;
+    var offsetY = (H - rows * step + gap) / 2;
+    var grid = new Float32Array(rows * cols);
+    var tileCols = Math.ceil(cols / tileSize);
+    var tileRows = Math.ceil(rows / tileSize);
+    var tileIndex = 0, cellIndex = 0;
+    var visible = false, animId = null, stopped = false;
 
-    update();
+    var observer = new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !animId && !stopped) tick();
+    }, { threshold: 0 });
+    observer.observe(canvas);
+
+    function tick() {
+      if (!visible || stopped) { animId = null; return; }
+
+      for (var i = 0; i < 3; i++) {
+        var tileRow = Math.floor(tileIndex / tileCols);
+        var tileCol = tileIndex % tileCols;
+        var localRow = Math.floor(cellIndex / tileSize);
+        var localCol = cellIndex % tileSize;
+        var r = tileRow * tileSize + localRow;
+        var c = tileCol * tileSize + localCol;
+        if (r < rows && c < cols) grid[r * cols + c] = 1.0;
+        cellIndex++;
+        if (cellIndex >= tileSize * tileSize) {
+          cellIndex = 0;
+          tileIndex = (tileIndex + 1) % (tileCols * tileRows);
+        }
+      }
+
+      for (var i = 0; i < grid.length; i++) grid[i] *= 0.987;
+
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = 'rgba(240, 160, 64, 0.04)';
+      for (var tr = 0; tr <= tileRows; tr++) {
+        var y = offsetY + tr * tileSize * step - gap / 2;
+        ctx.beginPath();
+        ctx.moveTo(offsetX, y);
+        ctx.lineTo(offsetX + cols * step, y);
+        ctx.stroke();
+      }
+      for (var tc = 0; tc <= tileCols; tc++) {
+        var x = offsetX + tc * tileSize * step - gap / 2;
+        ctx.beginPath();
+        ctx.moveTo(x, offsetY);
+        ctx.lineTo(x, offsetY + rows * step);
+        ctx.stroke();
+      }
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var val = grid[r * cols + c];
+          if (val < 0.015) continue;
+          var x = offsetX + c * step;
+          var y = offsetY + r * step;
+          ctx.fillStyle = 'rgba(240, 160, 64, ' + (val * 0.7) + ')';
+          ctx.fillRect(x, y, cellSize, cellSize);
+          if (val > 0.6) {
+            ctx.fillStyle = 'rgba(240, 160, 64, ' + (val * 0.12) + ')';
+            ctx.fillRect(x - 2, y - 2, cellSize + 4, cellSize + 4);
+          }
+        }
+      }
+
+      animId = requestAnimationFrame(tick);
+    }
+
+    return function () {
+      stopped = true;
+      if (animId) cancelAnimationFrame(animId);
+      observer.disconnect();
+    };
+  }
+
+  function drawStaticTiles(ctx, W, H) {
+    var cellSize = 5, gap = 3, step = cellSize + gap, tileSize = 6;
+    var cols = Math.floor(W / step), rows = Math.floor(H / step);
+    var offsetX = (W - cols * step + gap) / 2, offsetY = (H - rows * step + gap) / 2;
+    var tileCols = Math.ceil(cols / tileSize);
+    var tiles = [0, 3, 7, 12, 18];
+    for (var t = 0; t < tiles.length; t++) {
+      var ti = tiles[t];
+      var tileRow = Math.floor(ti / tileCols);
+      var tileCol = ti % tileCols;
+      for (var lr = 0; lr < tileSize; lr++) {
+        for (var lc = 0; lc < tileSize; lc++) {
+          var r = tileRow * tileSize + lr;
+          var c = tileCol * tileSize + lc;
+          if (r >= rows || c >= cols) continue;
+          ctx.fillStyle = 'rgba(240, 160, 64, ' + (0.1 + (t % 3) * 0.08) + ')';
+          ctx.fillRect(offsetX + c * step, offsetY + r * step, cellSize, cellSize);
+        }
+      }
+    }
+  }
+
+  function initLatticeViz(canvas) {
+    var setup = setupCanvas(canvas);
+    if (!setup) return null;
+    var ctx = setup.ctx, W = setup.w, H = setup.h;
+
+    if (reducedMotion) {
+      drawStaticLattice(ctx, W, H);
+      return null;
+    }
+
+    var ax = 52, by = 40;
+    var atoms = [];
+    for (var row = -1; row <= Math.ceil(H / by) + 1; row++) {
+      for (var col = -1; col <= Math.ceil(W / ax) + 1; col++) {
+        var bx = col * ax, bxy = row * by;
+        atoms.push({ x: bx, y: bxy, type: 0, r: 2.5 });
+        atoms.push({ x: bx + ax * 0.5, y: bxy + by * 0.3, type: 1, r: 2 });
+        atoms.push({ x: bx + ax * 0.25, y: bxy + by * 0.65, type: 2, r: 1.5 });
+        atoms.push({ x: bx + ax * 0.75, y: bxy + by * 0.65, type: 2, r: 1.5 });
+      }
+    }
+
+    var bonds = [];
+    var bondDist = ax * 0.6;
+    for (var i = 0; i < atoms.length; i++) {
+      for (var j = i + 1; j < atoms.length; j++) {
+        var dx = atoms[j].x - atoms[i].x;
+        var dy = atoms[j].y - atoms[i].y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < bondDist && d > 4) {
+          bonds.push({ from: i, to: j, dx: dx, dy: dy, d: d });
+        }
+      }
+    }
+
+    var particles = [];
+    var maxParticles = 70;
+    var visible = false, animId = null, stopped = false;
+
+    var observer = new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !animId && !stopped) tick();
+    }, { threshold: 0 });
+    observer.observe(canvas);
+
+    function tick() {
+      if (!visible || stopped) { animId = null; return; }
+
+      if (particles.length < maxParticles && Math.random() < 0.2) {
+        var bond = bonds[Math.floor(Math.random() * bonds.length)];
+        var angle = Math.atan2(bond.dy, bond.dx);
+        var absSin = Math.abs(Math.sin(angle));
+        var speed, brightness;
+        if (absSin > 0.7) {
+          speed = 0.012 + Math.random() * 0.008;
+          brightness = 0.9;
+        } else if (Math.abs(Math.cos(angle)) > 0.7) {
+          speed = 0.006 + Math.random() * 0.004;
+          brightness = 0.5;
+        } else {
+          speed = 0.003 + Math.random() * 0.002;
+          brightness = 0.3;
+        }
+        particles.push({ bond: bond, t: 0, speed: speed, brightness: brightness });
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.lineWidth = 0.5;
+      ctx.strokeStyle = 'rgba(86, 212, 200, 0.06)';
+      for (var i = 0; i < bonds.length; i++) {
+        var b = bonds[i];
+        ctx.beginPath();
+        ctx.moveTo(atoms[b.from].x, atoms[b.from].y);
+        ctx.lineTo(atoms[b.to].x, atoms[b.to].y);
+        ctx.stroke();
+      }
+
+      var atomAlphas = [0.2, 0.12, 0.06];
+      for (var i = 0; i < atoms.length; i++) {
+        var a = atoms[i];
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(86, 212, 200, ' + atomAlphas[a.type] + ')';
+        ctx.fill();
+      }
+
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.t += p.speed;
+        if (p.t >= 1) { particles.splice(i, 1); continue; }
+
+        var from = atoms[p.bond.from];
+        var to = atoms[p.bond.to];
+        var px = from.x + (to.x - from.x) * p.t;
+        var py = from.y + (to.y - from.y) * p.t;
+
+        for (var tr = 2; tr >= 0; tr--) {
+          var tt = p.t - tr * p.speed * 2.5;
+          if (tt < 0) continue;
+          var tx = from.x + (to.x - from.x) * tt;
+          var ty = from.y + (to.y - from.y) * tt;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 1.5 - tr * 0.3, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(86, 212, 200, ' + (p.brightness * (1 - tr / 3) * 0.5) + ')';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, 2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(86, 212, 200, ' + (p.brightness * 0.7) + ')';
+        ctx.fill();
+      }
+
+      animId = requestAnimationFrame(tick);
+    }
+
+    return function () {
+      stopped = true;
+      if (animId) cancelAnimationFrame(animId);
+      observer.disconnect();
+    };
+  }
+
+  function drawStaticLattice(ctx, W, H) {
+    var ax = 52, by = 40;
+    var atomAlphas = [0.15, 0.1, 0.05];
+    var atomRadii = [2.5, 2, 1.5];
+    for (var row = -1; row <= Math.ceil(H / by) + 1; row++) {
+      for (var col = -1; col <= Math.ceil(W / ax) + 1; col++) {
+        var pts = [
+          { x: col * ax, y: row * by, t: 0 },
+          { x: col * ax + ax * 0.5, y: row * by + by * 0.3, t: 1 },
+          { x: col * ax + ax * 0.25, y: row * by + by * 0.65, t: 2 },
+          { x: col * ax + ax * 0.75, y: row * by + by * 0.65, t: 2 }
+        ];
+        for (var p = 0; p < pts.length; p++) {
+          ctx.beginPath();
+          ctx.arc(pts[p].x, pts[p].y, atomRadii[pts[p].t], 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(86, 212, 200, ' + atomAlphas[pts[p].t] + ')';
+          ctx.fill();
+        }
+      }
+    }
   }
 
   // ========================================
   // Init all
   // ========================================
-  var cfgCanvas = document.getElementById('cfg-canvas');
-  var latticeCanvas = document.getElementById('lattice-canvas');
-
   if (heroCanvas) initHero(heroCanvas);
-  if (cfgCanvas) drawCFG(cfgCanvas);
-  if (latticeCanvas) drawLattice(latticeCanvas);
   initTyped();
   initProjectArt();
-  initParallax();
+  initInterludes();
 
   var resizeTimer;
   window.addEventListener('resize', function () {
@@ -666,9 +730,8 @@
     resizeTimer = setTimeout(function () {
       if (heroRAF) cancelAnimationFrame(heroRAF);
       if (heroCanvas) initHero(heroCanvas);
-      if (cfgCanvas) drawCFG(cfgCanvas);
-      if (latticeCanvas) drawLattice(latticeCanvas);
       initProjectArt();
+      initInterludes();
     }, 200);
   });
 })();

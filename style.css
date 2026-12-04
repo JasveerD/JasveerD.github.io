@@ -119,6 +119,7 @@ main {
   flex: 1;
   min-width: 0;
   max-width: 900px;
+  margin: 0 auto;
   padding: 0 4rem;
 }
 
@@ -201,21 +202,116 @@ main {
   max-width: 540px;
 }
 
-/* Scenes */
-.scene {
-  margin: 0 -4rem;
-  height: clamp(320px, 45vh, 520px);
+/* Interludes — full-bleed animated canvas */
+.interlude {
   position: relative;
+  height: 280px;
+  width: calc(100vw - 200px);
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  margin-left: calc((100% - (100vw - 200px)) / 2 - 4rem);
+  margin-right: 0;
   overflow: hidden;
 }
 
-.scene-canvas {
-  display: block;
-  width: 100%;
-  height: 120%;
-  margin-top: -10%;
-  will-change: transform;
+.interlude--amber {
+  background: linear-gradient(135deg,
+    rgba(240, 160, 64, 0.04) 0%,
+    var(--surface) 35%,
+    var(--surface) 65%,
+    rgba(240, 160, 64, 0.06) 100%);
 }
+
+.interlude--cyan {
+  background: linear-gradient(135deg,
+    rgba(86, 212, 200, 0.04) 0%,
+    var(--surface) 35%,
+    var(--surface) 65%,
+    rgba(86, 212, 200, 0.06) 100%);
+}
+
+.interlude::before,
+.interlude::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.interlude::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+
+.interlude::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg), transparent);
+}
+
+.interlude-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.interlude-ghost {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--mono);
+  font-size: clamp(48px, 8vw, 80px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.interlude--amber .interlude-ghost {
+  color: var(--accent-amber);
+  opacity: 0.04;
+}
+
+.interlude--cyan .interlude-ghost {
+  color: var(--accent-cyan);
+  opacity: 0.04;
+}
+
+.interlude-meta {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.interlude-label {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+}
+
+.interlude-label--tl {
+  top: 1.5rem;
+  left: 2rem;
+  opacity: 0.15;
+}
+
+.interlude-label--br {
+  bottom: 1.5rem;
+  right: 2rem;
+  opacity: 0.3;
+}
+
+.interlude--amber .interlude-label { color: var(--accent-amber); }
+.interlude--cyan .interlude-label { color: var(--accent-cyan); }
 
 /* Sections */
 section {
@@ -446,10 +542,15 @@ a.project:hover .project-art { opacity: 0.35; }
     margin-bottom: 1.5rem;
   }
 
-  .scene {
-    margin: 0 -1.5rem;
-    height: clamp(220px, 35vh, 360px);
+  .project-art { display: none; }
+
+  .interlude {
+    width: 100vw;
+    margin-left: -1.5rem;
+    height: 200px;
   }
 
-  .project-art { display: none; }
+  .interlude-ghost {
+    font-size: 36px;
+  }
 }
